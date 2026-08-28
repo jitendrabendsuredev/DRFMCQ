@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Django DRF 100 MCQ Test</title>
+<style>
+    * { box-sizing: border-box; }
+    body {
+        margin: 0;
+        font-family: Arial, Helvetica, sans-serif;
+        background: #ffffff;
+        color: #111827;
+    }
+    .top {
+        position: sticky; top: 0; z-index: 10;
+        background: white;
+        border-bottom: 1px solid #e5e7eb;
+        padding: 14px 22px;
+        display: flex; gap: 16px; align-items: center; justify-content: space-between;
+    }
+    .title { font-size: 24px; font-weight: 800; }
+    .meta { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .pill {
+        background: #f3f4f6; border-radius: 999px;
+        padding: 9px 14px; font-weight: 700; font-size: 16px;
+    }
+    .progress-wrap {
+        height: 8px; background: #e5e7eb; width: 100%;
+        position: sticky; top: 68px; z-index: 9;
+    }
+    .progress { height: 100%; width: 1%; background: #111827; transition: .2s; }
+    .container {
+        max-width: 1050px; margin: 0 auto; padding: 34px 22px 120px;
+    }
+    .intro {
+        border: 1px solid #e5e7eb; border-radius: 18px;
+        padding: 24px; margin-bottom: 24px;
+    }
+    .intro h1 { margin: 0 0 10px; font-size: 34px; }
+    .intro p { margin: 6px 0; font-size: 19px; line-height: 1.5; }
+    .question-card {
+        border: 1px solid #d1d5db; border-radius: 18px;
+        padding: 26px; min-height: 420px;
+        box-shadow: 0 8px 28px rgba(0,0,0,.05);
+    }
+    .qnum { font-size: 16px; font-weight: 800; color: #4b5563; margin-bottom: 10px; }
+    .question { font-size: 29px; line-height: 1.35; font-weight: 800; margin-bottom: 24px; }
+    .option {
+        display: block; width: 100%;
+        text-align: left; border: 1px solid #d1d5db; background: #fff;
+        border-radius: 13px; padding: 16px 18px; margin: 12px 0;
+        font-size: 20px; cursor: pointer;
+    }
+    .option:hover { background: #f9fafb; }
+    .option.selected { border: 2px solid #111827; background: #f3f4f6; }
+    .nav {
+        display: flex; justify-content: space-between; gap: 14px; margin-top: 22px;
+    }
+    button.action {
+        border: 0; border-radius: 12px; padding: 13px 22px;
+        font-size: 18px; font-weight: 800; cursor: pointer;
+        background: #111827; color: white;
+    }
+    button.secondary { background: #e5e7eb; color: #111827; }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    .jump {
+        margin-top: 20px; display: grid;
+        grid-template-columns: repeat(auto-fit,minmax(42px,1fr)); gap: 7px;
+    }
+    .jump button {
+        padding: 9px 0; border-radius: 8px; border: 1px solid #d1d5db;
+        background: white; cursor: pointer; font-weight: 700;
+    }
+    .jump button.done { background: #e5e7eb; }
+    .result {
+        display:none; border:1px solid #d1d5db; border-radius:18px;
+        padding:28px; margin-top:24px;
+    }
+    .score { font-size: 44px; font-weight: 900; margin: 8px 0 18px; }
+    .review {
+        border-top:1px solid #e5e7eb; padding:18px 0;
+        font-size:17px; line-height:1.5;
+    }
+    .correct { font-weight:800; }
+    .wrong { font-weight:800; }
+    @media (max-width: 700px) {
+        .question { font-size: 23px; }
+        .option { font-size: 18px; }
+        .top { align-items:flex-start; }
+    }
+</style>
+</head>
+<body>
+<div class="top">
+    <div class="title">Django DRF — 100 MCQ Test</div>
+    <div class="meta">
+        <div class="pill" id="timer">60:00</div>
+        <div class="pill" id="answered">Answered: 0/100</div>
+    </div>
+</div>
+<div class="progress-wrap"><div class="progress" id="progress"></div></div>
+
+<div class="container">
+    <div class="intro" id="intro">
+        <h1>Python Django REST Framework Test</h1>
+        <p><b>Topics:</b> DRF Basics, Serializers, APIView, Generic Views, Mixins, ViewSets, Routers, Authentication, JWT, Permissions, Request/Response, Pagination, Filtering & Throttling.</p>
+        <p><b>Format:</b> 100 questions • 1 mark each • One question at a time • 60 minutes.</p>
+        <p>Answers are hidden during the test. After submission you will see score, correct answer, your answer, and explanation.</p>
+        <button class="action" onclick="startTest()">Start Test</button>
+    </div>
+
+    <div id="testArea" style="display:none">
+        <div class="question-card">
+            <div class="qnum" id="qnum"></div>
+            <div class="question" id="question"></div>
+            <div id="options"></div>
+            <div class="nav">
+                <button class="action secondary" id="prevBtn" onclick="prevQ()">← Previous</button>
+                <button class="action" id="nextBtn" onclick="nextQ()">Next →</button>
+            </div>
+        </div>
+        <div class="jump" id="jump"></div>
+        <div style="margin-top:24px;text-align:center">
+            <button class="action" onclick="submitTest()">Submit Test</button>
+        </div>
+    </div>
+
+    <div class="result" id="result"></div>
+</div>
+
+<script>
+const questions = [{"id": 1, "question": "What is Django REST Framework mainly used for?", "options": ["Managing CSS files", "Creating only HTML templates", "Compiling Python code", "Building RESTful APIs in Django"], "answer": 3, "explanation": "DRF is a toolkit for building Web APIs using Django."}, {"id": 2, "question": "Which class is commonly used to serialize Django model instances?", "options": ["HttpResponse", "FormView", "ModelSerializer", "TemplateView"], "answer": 2, "explanation": "ModelSerializer automatically maps model fields to serializer fields."}, {"id": 3, "question": "What does a serializer do in DRF?", "options": ["Starts the web server", "Manages static files", "Creates database tables directly", "Converts complex data to native Python types and validates input"], "answer": 3, "explanation": "Serializers handle representation, parsing, and validation."}, {"id": 4, "question": "Which method is used to validate a single serializer field?", "options": ["clean_<fieldname>()", "check_<fieldname>()", "validate_<fieldname>()", "verify_<fieldname>()"], "answer": 2, "explanation": "DRF supports validate_<fieldname>() for field-level validation."}, {"id": 5, "question": "Which method is used for object-level serializer validation?", "options": ["clean()", "save()", "perform_validation()", "validate()"], "answer": 3, "explanation": "validate(self, attrs) is used for cross-field validation."}, {"id": 6, "question": "Which serializer attribute controls which fields are exposed?", "options": ["columns", "properties", "include", "fields"], "answer": 3, "explanation": "Meta.fields defines serializer output/input fields."}, {"id": 7, "question": "Which serializer option can include every model field?", "options": ["all_fields = True", "fields = '*'", "fields = '__all__'", "include_all = True"], "answer": 2, "explanation": "'__all__' includes all model fields."}, {"id": 8, "question": "Which serializer field is read-only by default when automatically generated for model primary key?", "options": ["password", "name", "id", "email"], "answer": 2, "explanation": "AutoField primary keys such as id are read-only in ModelSerializer."}, {"id": 9, "question": "What happens when serializer.is_valid() succeeds?", "options": ["Validated data becomes available in validated_data", "View is redirected", "Data is automatically deleted", "Database is migrated"], "answer": 0, "explanation": "Validated input is stored in serializer.validated_data."}, {"id": 10, "question": "Which argument raises a ValidationError automatically when validation fails?", "options": ["throw=True", "error=True", "raise_exception=True", "strict=True"], "answer": 2, "explanation": "serializer.is_valid(raise_exception=True) raises DRF ValidationError."}, {"id": 11, "question": "Which method creates a model object in a serializer?", "options": ["new()", "insert()", "build()", "create()"], "answer": 3, "explanation": "create(validated_data) controls object creation."}, {"id": 12, "question": "Which method updates an existing instance in a serializer?", "options": ["change()", "patch()", "modify()", "update()"], "answer": 3, "explanation": "update(instance, validated_data) controls object updates."}, {"id": 13, "question": "What does serializer.save() usually call when no instance is supplied?", "options": ["validate()", "update()", "create()", "delete()"], "answer": 2, "explanation": "Without an existing instance, save() calls create()."}, {"id": 14, "question": "What does serializer.save() usually call when an instance is supplied?", "options": ["list()", "retrieve()", "create()", "update()"], "answer": 3, "explanation": "With an instance, save() calls update()."}, {"id": 15, "question": "Which option makes a serializer field output-only?", "options": ["read_only=True", "write_only=True", "allow_null=True", "required=False"], "answer": 0, "explanation": "read_only fields are returned but cannot be written."}, {"id": 16, "question": "Which option is useful for password fields so they are accepted but not returned?", "options": ["private=True", "write_only=True", "hidden=True", "read_only=True"], "answer": 1, "explanation": "write_only hides the field from serialized output."}, {"id": 17, "question": "Which serializer field handles nested serializers containing multiple objects?", "options": ["list=True", "nested=True", "multiple=True", "many=True"], "answer": 3, "explanation": "many=True tells a serializer to handle collections."}, {"id": 18, "question": "Which class is the base serializer class in DRF?", "options": ["Model", "APIViewSet", "Serializer", "View"], "answer": 2, "explanation": "rest_framework.serializers.Serializer is the core serializer base class."}, {"id": 19, "question": "What is HyperlinkedModelSerializer known for?", "options": ["Rendering HTML only", "Creating tokens", "Encrypting data", "Using hyperlinks instead of primary keys for relationships"], "answer": 3, "explanation": "It commonly represents relationships with hyperlinks."}, {"id": 20, "question": "What does source='user.email' on a serializer field do?", "options": ["Reads email from the related user object", "Creates a new user", "Renames the database table", "Adds authentication"], "answer": 0, "explanation": "source can traverse attributes using dotted notation."}, {"id": 21, "question": "Which DRF class gives explicit methods like get(), post(), put() and delete()?", "options": ["APIView", "DefaultRouter", "TokenAuthentication", "ModelSerializer"], "answer": 0, "explanation": "APIView maps HTTP verbs to class methods."}, {"id": 22, "question": "Which decorator is used for function-based DRF views?", "options": ["@api_view", "@route", "@django_api", "@rest_view"], "answer": 0, "explanation": "@api_view declares allowed HTTP methods for a function-based API view."}, {"id": 23, "question": "Which generic view is commonly used for list + create?", "options": ["RetrieveAPIView", "UpdateAPIView", "DestroyAPIView", "ListCreateAPIView"], "answer": 3, "explanation": "ListCreateAPIView combines GET-list and POST-create."}, {"id": 24, "question": "Which generic view is commonly used for retrieve + update + delete?", "options": ["CreateAPIView", "APIView", "RetrieveUpdateDestroyAPIView", "ListAPIView"], "answer": 2, "explanation": "It combines detail GET, PUT/PATCH, and DELETE operations."}, {"id": 25, "question": "Which class bundles standard CRUD actions such as list, create, retrieve, update and destroy?", "options": ["TemplateView", "ModelViewSet", "APIView", "FormView"], "answer": 1, "explanation": "ModelViewSet provides all standard model CRUD actions."}, {"id": 26, "question": "Which class provides ViewSet routing but does not automatically include model CRUD mixins?", "options": ["ModelViewSet", "GenericAPIView", "ViewSet", "ListAPIView"], "answer": 2, "explanation": "ViewSet gives action-based routing without model CRUD behavior by default."}, {"id": 27, "question": "Which class combines GenericAPIView and multiple model mixins?", "options": ["Router", "Serializer", "APIView", "GenericViewSet"], "answer": 3, "explanation": "GenericViewSet is commonly combined with mixins."}, {"id": 28, "question": "Which mixin provides create behavior?", "options": ["InsertMixin", "SaveMixin", "CreateModelMixin", "PostMixin"], "answer": 2, "explanation": "CreateModelMixin implements create()."}, {"id": 29, "question": "Which mixin provides list behavior?", "options": ["CollectionMixin", "ReadMixin", "ListModelMixin", "GetMixin"], "answer": 2, "explanation": "ListModelMixin implements list()."}, {"id": 30, "question": "Which mixin provides retrieve behavior?", "options": ["RetrieveModelMixin", "DetailMixin", "FetchMixin", "SingleMixin"], "answer": 0, "explanation": "RetrieveModelMixin implements retrieve()."}, {"id": 31, "question": "Which mixin provides update behavior?", "options": ["PutMixin", "UpdateModelMixin", "EditMixin", "ModifyMixin"], "answer": 1, "explanation": "UpdateModelMixin implements update() and partial_update()."}, {"id": 32, "question": "Which mixin provides delete behavior?", "options": ["DestroyModelMixin", "DropMixin", "RemoveMixin", "DeleteMixin"], "answer": 0, "explanation": "DestroyModelMixin implements destroy()."}, {"id": 33, "question": "Which HTTP method is normally used to partially update a resource?", "options": ["PATCH", "GET", "POST", "TRACE"], "answer": 0, "explanation": "PATCH is used for partial updates."}, {"id": 34, "question": "Which HTTP method is normally used to fully update a resource?", "options": ["GET", "OPTIONS", "PUT", "DELETE"], "answer": 2, "explanation": "PUT is generally treated as full replacement/update."}, {"id": 35, "question": "Which HTTP method is normally used to create a new resource?", "options": ["GET", "DELETE", "POST", "HEAD"], "answer": 2, "explanation": "POST is typically used for creation."}, {"id": 36, "question": "Which HTTP method is idempotent among these?", "options": ["POST", "CONNECT", "PATCH always", "PUT"], "answer": 3, "explanation": "PUT is defined as idempotent."}, {"id": 37, "question": "Which attribute defines the queryset in a generic view?", "options": ["objects", "queryset", "data_source", "model_data"], "answer": 1, "explanation": "GenericAPIView-based classes commonly define queryset."}, {"id": 38, "question": "Which attribute defines the serializer class in a generic view?", "options": ["serializer_class", "schema", "serializer", "form_class"], "answer": 0, "explanation": "serializer_class tells the view which serializer to use."}, {"id": 39, "question": "Which method can dynamically choose a serializer?", "options": ["select_serializer()", "get_serializer_class()", "serializer_for()", "choose_serializer()"], "answer": 1, "explanation": "get_serializer_class() can return different serializers per action/request."}, {"id": 40, "question": "Which method can dynamically return a queryset?", "options": ["resolve_data()", "load_queryset()", "queryset()", "get_queryset()"], "answer": 3, "explanation": "get_queryset() is the standard hook."}, {"id": 41, "question": "In a ViewSet, which action handles GET on the collection?", "options": ["update", "retrieve", "list", "create"], "answer": 2, "explanation": "Collection GET maps to list."}, {"id": 42, "question": "In a ViewSet, which action handles GET on a detail URL?", "options": ["destroy", "list", "retrieve", "create"], "answer": 2, "explanation": "Detail GET maps to retrieve."}, {"id": 43, "question": "In a ViewSet, which action handles POST on the collection?", "options": ["retrieve", "list", "update", "create"], "answer": 3, "explanation": "Collection POST maps to create."}, {"id": 44, "question": "In a ViewSet, which action handles DELETE on a detail URL?", "options": ["drop", "destroy", "delete", "remove"], "answer": 1, "explanation": "DELETE maps to destroy."}, {"id": 45, "question": "Which decorator creates a custom ViewSet route?", "options": ["@route", "@action", "@view_action", "@endpoint"], "answer": 1, "explanation": "@action is used for custom routed actions."}, {"id": 46, "question": "What does detail=True mean in @action?", "options": ["The route accepts only GET", "The route acts on a single object", "The route skips serializers", "The route is public"], "answer": 1, "explanation": "detail=True creates a detail route with a lookup value."}, {"id": 47, "question": "What does detail=False mean in @action?", "options": ["The route is nested", "The route is admin-only", "The route is disabled", "The route is collection-level"], "answer": 3, "explanation": "detail=False creates a collection route."}, {"id": 48, "question": "Which class automatically generates URL patterns for ViewSets?", "options": ["Serializer", "APIView", "DefaultRouter", "Authentication"], "answer": 2, "explanation": "Routers map ViewSet actions to URLs."}, {"id": 49, "question": "What does router.register() mainly do?", "options": ["Creates a user", "Registers a ViewSet with a router", "Registers a model with admin", "Creates migrations"], "answer": 1, "explanation": "router.register(prefix, viewset, ...) registers ViewSet routes."}, {"id": 50, "question": "What extra feature does DefaultRouter provide compared with SimpleRouter?", "options": ["Automatic database creation", "JWT generation", "HTML templates", "An API root view and format suffix routes"], "answer": 3, "explanation": "DefaultRouter adds an API root and format suffix support."}, {"id": 51, "question": "What is authentication?", "options": ["Creating migrations", "Deciding what the user may do", "Formatting JSON", "Verifying who the user is"], "answer": 3, "explanation": "Authentication establishes user identity."}, {"id": 52, "question": "What is authorization/permission?", "options": ["Checking username only", "Starting Django", "Converting JSON", "Deciding what an authenticated user is allowed to do"], "answer": 3, "explanation": "Permissions decide access after or alongside authentication."}, {"id": 53, "question": "Which DRF authentication class uses username/password with HTTP Basic auth?", "options": ["BasicAuthentication", "JWTAuthentication", "TokenAuthentication", "SessionAuthentication"], "answer": 0, "explanation": "BasicAuthentication uses the HTTP Basic scheme."}, {"id": 54, "question": "Which DRF authentication class commonly works with Django login sessions?", "options": ["SessionAuthentication", "JWTAuthentication", "RemoteAuthentication", "TokenAuthentication"], "answer": 0, "explanation": "SessionAuthentication uses Django's session framework."}, {"id": 55, "question": "Which built-in DRF authentication class uses database-backed tokens?", "options": ["APIKeyAuthentication", "TokenAuthentication", "OAuthAuthentication", "JWTAuthentication"], "answer": 1, "explanation": "DRF's TokenAuthentication uses tokens stored in the database."}, {"id": 56, "question": "Which package is commonly used for JWT in DRF?", "options": ["djangorestframework-simplejwt", "django-simple-token", "django-jwt-core", "rest-jwt-native"], "answer": 0, "explanation": "SimpleJWT is a widely used JWT package for DRF."}, {"id": 57, "question": "Which header prefix does DRF TokenAuthentication use by default?", "options": ["Token", "Bearer", "JWT", "Basic"], "answer": 0, "explanation": "The default is Authorization: Token <key>."}, {"id": 58, "question": "Which header prefix is commonly used with SimpleJWT access tokens?", "options": ["Token", "Basic", "Session", "Bearer"], "answer": 3, "explanation": "SimpleJWT commonly uses Authorization: Bearer <access_token>."}, {"id": 59, "question": "What does JWT stand for?", "options": ["JSON Wrapped Ticket", "Joined Web Token", "Java Web Transfer", "JSON Web Token"], "answer": 3, "explanation": "JWT means JSON Web Token."}, {"id": 60, "question": "What are the three main JWT parts?", "options": ["Key, Value, Cookie", "Header, Payload, Signature", "Request, Response, Status", "User, Password, Token"], "answer": 1, "explanation": "A JWT has header, payload, and signature."}, {"id": 61, "question": "Is a normal signed JWT payload automatically encrypted?", "options": ["Yes, always", "Only in Django", "Only for admin users", "No"], "answer": 3, "explanation": "JWT payloads are encoded, not encrypted by default."}, {"id": 62, "question": "What is an access token mainly used for?", "options": ["Changing settings.py", "Rendering templates", "Calling protected APIs", "Creating database tables"], "answer": 2, "explanation": "Access tokens authorize API requests."}, {"id": 63, "question": "What is a refresh token mainly used for?", "options": ["Deleting users", "Refreshing HTML", "Obtaining a new access token", "Creating serializers"], "answer": 2, "explanation": "Refresh tokens are exchanged for fresh access tokens."}, {"id": 64, "question": "Which SimpleJWT view returns access and refresh tokens?", "options": ["TokenObtainPairView", "TokenRefreshView", "LoginViewSet", "APIView"], "answer": 0, "explanation": "TokenObtainPairView issues an access/refresh pair."}, {"id": 65, "question": "Which SimpleJWT view is used to get a new access token from a refresh token?", "options": ["TokenCreateView", "TokenRefreshView", "RefreshAPIViewSet", "TokenObtainPairView"], "answer": 1, "explanation": "TokenRefreshView accepts a refresh token."}, {"id": 66, "question": "What response is typical when authentication credentials are missing or invalid?", "options": ["201 Created", "200 OK", "401 Unauthorized", "204 No Content"], "answer": 2, "explanation": "Authentication failures commonly return 401."}, {"id": 67, "question": "What response is typical when authenticated but permission is denied?", "options": ["200 OK", "404 always", "403 Forbidden", "500 Internal Server Error"], "answer": 2, "explanation": "Permission denial commonly results in 403."}, {"id": 68, "question": "Which setting can configure default authentication globally?", "options": ["AUTHENTICATION_BACKENDS_ONLY", "AUTH_CLASSES", "GLOBAL_AUTH", "DEFAULT_AUTHENTICATION_CLASSES"], "answer": 3, "explanation": "DRF uses DEFAULT_AUTHENTICATION_CLASSES."}, {"id": 69, "question": "Where is DEFAULT_AUTHENTICATION_CLASSES usually configured?", "options": ["REST_FRAMEWORK in settings.py", "manage.py", "models.py", "admin.py"], "answer": 0, "explanation": "Global DRF settings live under REST_FRAMEWORK."}, {"id": 70, "question": "Which attribute can override authentication per view?", "options": ["auth_classes", "authentication_classes", "security_classes", "login_classes"], "answer": 1, "explanation": "authentication_classes overrides global defaults for a view."}, {"id": 71, "question": "Which permission allows access only to authenticated users?", "options": ["IsAdminUser", "AllowAny", "DjangoModelPermissionsOrAnonReadOnly", "IsAuthenticated"], "answer": 3, "explanation": "IsAuthenticated checks request.user is authenticated."}, {"id": 72, "question": "Which permission allows everyone?", "options": ["IsAuthenticated", "ReadOnly", "AllowAny", "IsAdminUser"], "answer": 2, "explanation": "AllowAny imposes no access restriction."}, {"id": 73, "question": "Which permission is intended for staff/admin users?", "options": ["AllowAny", "AdminOnlyAuthentication", "IsAdminUser", "IsAuthenticated"], "answer": 2, "explanation": "IsAdminUser checks user.is_staff."}, {"id": 74, "question": "Which permission allows anonymous read-only access and authenticated write access?", "options": ["IsAdminUser", "IsAuthenticatedOrReadOnly", "DjangoModelPermissions", "AllowAny"], "answer": 1, "explanation": "It permits safe methods to anonymous users and requires auth for writes."}, {"id": 75, "question": "Which HTTP methods are considered safe methods in DRF?", "options": ["PUT, OPTIONS", "GET, HEAD, OPTIONS", "POST, PUT, PATCH", "DELETE, POST"], "answer": 1, "explanation": "SAFE_METHODS are GET, HEAD, and OPTIONS."}, {"id": 76, "question": "Which method is used for view-level custom permission checks?", "options": ["allow_request()", "validate_permission()", "check_user()", "has_permission()"], "answer": 3, "explanation": "Custom BasePermission classes implement has_permission()."}, {"id": 77, "question": "Which method is used for object-level custom permission checks?", "options": ["has_permission_object()", "object_allowed()", "check_object()", "has_object_permission()"], "answer": 3, "explanation": "Object access is controlled by has_object_permission()."}, {"id": 78, "question": "Which class is extended to create a custom permission?", "options": ["PermissionView", "APIView", "BaseAuthentication", "BasePermission"], "answer": 3, "explanation": "Custom permissions inherit from BasePermission."}, {"id": 79, "question": "Which view attribute sets permissions explicitly?", "options": ["permission_classes", "allowed_users", "permissions", "access_classes"], "answer": 0, "explanation": "permission_classes defines per-view permission classes."}, {"id": 80, "question": "What does DjangoModelPermissions rely on?", "options": ["HTTP status codes", "Django model add/change/delete/view permissions", "Serializer fields", "JWT payload only"], "answer": 1, "explanation": "It checks Django's model permission system."}, {"id": 81, "question": "When using object-level permissions, which generic method triggers object permission checks?", "options": ["serializer.save()", "get_object()", "filter_queryset()", "get_queryset()"], "answer": 1, "explanation": "Generic views call check_object_permissions in get_object()."}, {"id": 82, "question": "Which status code is commonly returned when a resource is created successfully?", "options": ["201 Created", "204 always", "200 only", "302 Found"], "answer": 0, "explanation": "Creation normally returns 201."}, {"id": 83, "question": "Which status code is commonly returned after successful deletion with no body?", "options": ["204 No Content", "500", "201 Created", "401 Unauthorized"], "answer": 0, "explanation": "DestroyModelMixin typically returns 204."}, {"id": 84, "question": "Which status code means the request data is invalid?", "options": ["404 Not Found", "301 Moved Permanently", "400 Bad Request", "200 OK"], "answer": 2, "explanation": "Validation failures commonly return 400."}, {"id": 85, "question": "Which status code means a resource could not be found?", "options": ["202 Accepted", "201 Created", "404 Not Found", "403 Forbidden"], "answer": 2, "explanation": "Missing resources return 404."}, {"id": 86, "question": "Which permission should you choose for a public registration endpoint?", "options": ["IsAuthenticated", "DjangoModelPermissions", "AllowAny", "IsAdminUser"], "answer": 2, "explanation": "Public signup endpoints commonly use AllowAny."}, {"id": 87, "question": "Which permission is suitable if only logged-in users should access a Student API?", "options": ["AllowAny", "IsAuthenticated", "IsAdminUser always", "No permission class"], "answer": 1, "explanation": "IsAuthenticated is the common choice."}, {"id": 88, "question": "Can authentication and permission classes be configured together?", "options": ["No", "Only in serializers", "Only in ViewSets", "Yes"], "answer": 3, "explanation": "Authentication identifies the user; permissions decide access."}, {"id": 89, "question": "What is the purpose of permission_classes = [IsAuthenticated]?", "options": ["Create an admin", "Serialize a model", "Require an authenticated request", "Create a token"], "answer": 2, "explanation": "It blocks unauthenticated access."}, {"id": 90, "question": "If AllowAny is used with JWTAuthentication, must the user still send a token?", "options": ["Only for GET", "No", "Only for POST", "Yes always"], "answer": 1, "explanation": "AllowAny permits access even without successful authentication."}, {"id": 91, "question": "Which renderer commonly returns JSON?", "options": ["ModelRenderer", "JSONRenderer", "StaticRenderer", "TemplateHTMLRenderer only"], "answer": 1, "explanation": "JSONRenderer outputs JSON."}, {"id": 92, "question": "Which parser commonly handles application/json input?", "options": ["JWTParser", "ModelParser", "HTMLParser", "JSONParser"], "answer": 3, "explanation": "JSONParser parses JSON request bodies."}, {"id": 93, "question": "Where is parsed request body data available in DRF?", "options": ["request.serialized", "request.body_json", "request.data", "request.POST only"], "answer": 2, "explanation": "request.data works across supported content types."}, {"id": 94, "question": "Where are URL query parameters available in DRF?", "options": ["request.query_params", "request.url_data", "request.params_only", "request.data"], "answer": 0, "explanation": "request.query_params is the preferred DRF alias."}, {"id": 95, "question": "Which Response class is commonly used in DRF?", "options": ["rest_framework.response.Response", "APIViewResponse", "SerializerResponse", "django.http.HttpResponse only"], "answer": 0, "explanation": "DRF Response supports content negotiation."}, {"id": 96, "question": "What does status.HTTP_200_OK represent?", "options": ["204", "200", "201", "400"], "answer": 1, "explanation": "DRF's status module provides named HTTP constants."}, {"id": 97, "question": "What is content negotiation?", "options": ["Creating a token", "Checking model permissions", "Selecting a database", "Choosing an appropriate renderer based on the request"], "answer": 3, "explanation": "DRF negotiates representation formats such as JSON."}, {"id": 98, "question": "Which feature helps limit how many results are returned per page?", "options": ["Authentication", "Routing", "Serialization", "Pagination"], "answer": 3, "explanation": "Pagination divides large result sets into pages."}, {"id": 99, "question": "Which feature can restrict queryset results based on request parameters?", "options": ["CSRF only", "Rendering", "Filtering", "Migration"], "answer": 2, "explanation": "Filtering lets clients narrow results."}, {"id": 100, "question": "Which feature controls how many requests a client may make over time?", "options": ["Routing", "Serialization", "Templating", "Throttling"], "answer": 3, "explanation": "Throttling is used for rate limiting."}];
+let current = 0;
+let answers = Array(questions.length).fill(null);
+let seconds = 60 * 60;
+let timerId = null;
+let submitted = false;
+
+function startTest() {
+    document.getElementById('intro').style.display='none';
+    document.getElementById('testArea').style.display='block';
+    buildJump();
+    render();
+    timerId = setInterval(() => {
+        seconds--;
+        const m = String(Math.floor(seconds/60)).padStart(2,'0');
+        const s = String(seconds%60).padStart(2,'0');
+        document.getElementById('timer').textContent = `${m}:${s}`;
+        if(seconds <= 0) submitTest(true);
+    },1000);
+}
+
+function render() {
+    const q = questions[current];
+    document.getElementById('qnum').textContent = `Question ${current+1} of ${questions.length}`;
+    document.getElementById('question').textContent = q.question;
+    const wrap = document.getElementById('options');
+    wrap.innerHTML='';
+    q.options.forEach((opt, idx) => {
+        const b = document.createElement('button');
+        b.className = 'option' + (answers[current]===idx ? ' selected' : '');
+        b.innerHTML = `<b>${String.fromCharCode(65+idx)}.</b> ${escapeHtml(opt)}`;
+        b.onclick = () => selectAnswer(idx);
+        wrap.appendChild(b);
+    });
+    document.getElementById('prevBtn').disabled = current===0;
+    document.getElementById('nextBtn').textContent = current===questions.length-1 ? 'Review →' : 'Next →';
+    document.getElementById('progress').style.width = `${((current+1)/questions.length)*100}%`;
+    updateJump();
+}
+
+function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+}
+
+function selectAnswer(idx) {
+    answers[current]=idx;
+    document.getElementById('answered').textContent = `Answered: ${answers.filter(x=>x!==null).length}/100`;
+    render();
+}
+
+function nextQ() {
+    if(current < questions.length-1) { current++; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+}
+function prevQ() {
+    if(current > 0) { current--; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+}
+function goTo(i) { current=i; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+
+function buildJump() {
+    const wrap=document.getElementById('jump');
+    questions.forEach((_,i)=>{
+        const b=document.createElement('button');
+        b.textContent=i+1;
+        b.onclick=()=>goTo(i);
+        b.id='jump-'+i;
+        wrap.appendChild(b);
+    });
+}
+function updateJump() {
+    answers.forEach((a,i)=>{
+        const b=document.getElementById('jump-'+i);
+        if(!b) return;
+        b.className = a!==null ? 'done' : '';
+        b.style.outline = i===current ? '2px solid #111827' : '';
+    });
+}
+
+function submitTest(auto=false) {
+    if(submitted) return;
+    const unanswered = answers.filter(x=>x===null).length;
+    if(!auto && unanswered>0 && !confirm(`You still have ${unanswered} unanswered questions. Submit anyway?`)) return;
+    submitted=true;
+    clearInterval(timerId);
+    let score=0;
+    questions.forEach((q,i)=>{ if(answers[i]===q.answer) score++; });
+    document.getElementById('testArea').style.display='none';
+    const result=document.getElementById('result');
+    result.style.display='block';
+    const percent=Math.round((score/questions.length)*100);
+    let grade = percent>=80 ? 'Excellent' : percent>=60 ? 'Good' : percent>=40 ? 'Needs Revision' : 'Revise DRF Fundamentals';
+    let out=`<h1>Test Result</h1><div class="score">${score} / ${questions.length} (${percent}%)</div><h2>${grade}</h2>
+    <p><b>Correct:</b> ${score} &nbsp; | &nbsp; <b>Wrong/Unanswered:</b> ${questions.length-score}</p>
+    <hr><h2>Answer Review</h2>`;
+    questions.forEach((q,i)=>{
+        const your = answers[i]===null ? 'Not answered' : `${String.fromCharCode(65+answers[i])}. ${q.options[answers[i]]}`;
+        const correct = `${String.fromCharCode(65+q.answer)}. ${q.options[q.answer]}`;
+        out += `<div class="review">
+        <div><b>Q${i+1}. ${escapeHtml(q.question)}</b></div>
+        <div>Your answer: ${escapeHtml(your)}</div>
+        <div class="correct">Correct answer: ${escapeHtml(correct)}</div>
+        <div><b>Explanation:</b> ${escapeHtml(q.explanation)}</div>
+        </div>`;
+    });
+    out += `<button class="action" onclick="location.reload()">Retake Test</button>`;
+    result.innerHTML=out;
+    window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
